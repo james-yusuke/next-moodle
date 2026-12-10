@@ -1,5 +1,5 @@
 import styles from "./field.module.css";
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { classNames } from "./class-names";
 
 export type FieldStatus = "default" | "success" | "error";
@@ -13,8 +13,11 @@ type FieldProps = Readonly<
     description?: ReactNode;
     id: string;
     label: ReactNode;
+    leading?: ReactNode;
     message?: ReactNode;
+    ref?: Ref<HTMLInputElement>;
     status?: FieldStatus;
+    trailing?: ReactNode;
   }
 >;
 
@@ -24,8 +27,11 @@ export function Field({
   description,
   id,
   label,
+  leading,
   message,
+  ref,
   status = "default",
+  trailing,
   ...inputProps
 }: FieldProps) {
   const descriptionId = description ? `${id}-description` : undefined;
@@ -48,16 +54,20 @@ export function Field({
       ) : null}
       <span className={classNames(
         styles.fieldShell!,
+        leading !== undefined && styles.withLeading!,
         status === "error" && styles.style1!,
         status === "success" && styles.style2!,
       )}>
+        {leading === undefined ? null : <span aria-hidden className={styles.leading!}>{leading}</span>}
         <input
           {...inputProps}
           aria-describedby={describedBy || undefined}
           aria-invalid={status === "error"}
           className={inputClasses}
           id={id}
+          ref={ref}
         />
+        {trailing}
       </span>
       {message ? (
         <span className={classNames(

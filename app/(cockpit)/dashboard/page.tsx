@@ -17,7 +17,7 @@ export default async function DashboardPage() {
   if (session.manifest.features.dashboard !== "available") {
     return <StudentHtmlScreen description="締切とコースの動きを確認します。" session={session} surface="dashboard" title="学習ワークスペース" />;
   }
-  const result = await readDashboard(session.userId, currentUnixSeconds(), config.timeZone);
+  const result = await readDashboard(session.userId, currentUnixSeconds(), config.timeZone, session.site.siteUrl);
   if (result.kind === "failure" && shouldUseHtmlDelivery(result.reason)) return <StudentHtmlScreen description="締切とコースの動きを確認します。" session={session} surface="dashboard" title="学習ワークスペース" />;
   return result.kind === "ready" ? (
     <DashboardView config={config} data={result.data} />

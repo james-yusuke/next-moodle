@@ -10,6 +10,7 @@ import { studentPayload } from "./rest-student";
 import type { FixtureUser, MoodleFunction, MoodleMockState, MockRequestInput } from "./types";
 import {
   siteInfo,
+  mockMoodleUrl,
   wireAssignment,
   wireCourse,
   wireNotification,
@@ -21,20 +22,6 @@ const coursePayload = (user: FixtureUser): Record<string, unknown> => ({
   courses: user.courses.map(wireCourse),
   nextoffset: 0,
 });
-
-function mockMoodleUrl(value: string | undefined, siteUrl: string): string | undefined {
-  if (value === undefined) return undefined;
-  try {
-    const fixtureUrl = new URL(value);
-    if (fixtureUrl.hostname !== "moodle.synthetic.invalid") return value;
-    const mockUrl = new URL(siteUrl);
-    fixtureUrl.protocol = mockUrl.protocol;
-    fixtureUrl.host = mockUrl.host;
-    return fixtureUrl.toString();
-  } catch {
-    return value;
-  }
-}
 
 const sectionsFor = (
   user: FixtureUser,

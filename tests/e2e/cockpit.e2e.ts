@@ -149,6 +149,27 @@ test("courses, Moodle events, and a local timetable can be organized without los
   await expect(page.getByRole("region", { name: "時間割表" })).toContainText("1号館 203");
 });
 
+test("mobile home links directly to the next assignment and course search recovers from empty results", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await signIn(page, "alice", "alice-password");
+
+  const next = page.getByRole("region", { name: "次にやること" });
+  await expect(next.getByRole("heading", { name: "Tide pool field notes due" })).toBeVisible();
+  await next.getByRole("link", { name: "活動を開く" }).click();
+  await expect(page).toHaveURL(/\/assignments\/9101$/);
+
+  await page.goto("/courses");
+  const search = page.getByRole("searchbox", { name: "コースを検索" });
+  await search.fill("unmatched course");
+  await expect(page.getByText("0件のコースを表示")).toBeVisible();
+  await expect(page.getByText("条件に一致するコースはありません")).toBeVisible();
+  await page.getByRole("button", { name: "検索語をクリア" }).click();
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  await expect(page.getByRole("link", { name: "Introduction to Marine Biology" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
 test("context panels persist locally and inspector sheets restore keyboard focus", async ({ page }) => {
   await page.setViewportSize({ height: 900, width: 1280 });
   await signIn(page, "alice", "alice-password");

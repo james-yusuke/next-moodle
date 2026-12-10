@@ -3,10 +3,13 @@ import type {
   MoodleDashboardCourse,
 } from "@/lib/moodle/server";
 import { dateKeyInTimeZone } from "@/lib/date-time";
+import { safeMoodleUrl } from "./courses-model";
 
 const HORIZON_DAY_COUNT = 7;
 
 export type DashboardEvent = {
+  readonly activityHref: string | null;
+  readonly courseId: number;
   readonly courseName: string;
   readonly id: number;
   readonly name: string;
@@ -36,6 +39,7 @@ type DashboardProjectionInput = {
   readonly enrolled: readonly MoodleDashboardCourse[];
   readonly events: readonly MoodleCalendarEvent[];
   readonly nowSeconds: number;
+  readonly siteUrl: string;
   readonly timeline: readonly MoodleDashboardCourse[];
   readonly timeZone: string;
   readonly unreadCount: number;
@@ -58,6 +62,18 @@ function compareDashboardEvents(
     : left.startsAt - right.startsAt;
 }
 
+function eventActivityHref(event: MoodleCalendarEvent, siteUrl: string): string | null {
+  const activityUrl = event.url == null ? null : safeMoodleUrl(event.url, siteUrl);
+  if (activityUrl !== null) {
+    const url = new URL(activityUrl);
+    const route = url.pathname.endsWith("/mod/assign/view.php") ? "assignments" : "activities";
+    return `/${route}/${url.searchParams.get("id")}`;
+  }
+  if (event.cmid === undefined) return null;
+  const route = event.modname === "assign" ? "assignments" : "activities";
+  return `/${route}/${event.cmid}`;
+}
+
 export function projectDashboard(
   input: DashboardProjectionInput,
 ): DashboardProjection {
@@ -66,14 +82,17 @@ export function projectDashboard(
   const courseNames = new Map(courses.map((course) => [course.id, course.fullname]));
   const events = input.events
     .flatMap((event): readonly DashboardEvent[] => {
-      if (event.courseid === undefined || event.courseid === 0) {
+      const courseId = event.courseid ?? event.course?.id;
+      if (courseId === undefined || courseId === 0) {
         return [];
       }
-      const courseName = courseNames.get(event.courseid);
+      const courseName = courseNames.get(courseId);
       if (courseName === undefined) {
         return [];
       }
       return [{
+        activityHref: eventActivityHref(event, input.siteUrl),
+        courseId,
         courseName,
         id: event.id,
         name: event.name,

@@ -1,6 +1,7 @@
 import { firstField, numberField } from "./params";
 import type { RestContext } from "./rest-context";
 import type { FixtureUser, MoodleFunction, MoodleMockState } from "./types";
+import { mockMoodleUrl } from "./wire";
 
 const eventsFor = (user: FixtureUser, state: MoodleMockState) => [
   ...user.events,
@@ -8,7 +9,10 @@ const eventsFor = (user: FixtureUser, state: MoodleMockState) => [
 ].filter((event) => !state.deletedEvents.has(`${user.key}:${event.id}`));
 
 const actionEvents = (context: RestContext): Record<string, unknown> => ({
-  events: eventsFor(context.user, context.state),
+  events: eventsFor(context.user, context.state).map((event) => ({
+    ...event,
+    url: mockMoodleUrl(event.url, context.siteUrl),
+  })),
   firstid: eventsFor(context.user, context.state)[0]?.id ?? 0,
   lastid: eventsFor(context.user, context.state).at(-1)?.id ?? 0,
   haslastevents: true,

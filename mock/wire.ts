@@ -7,6 +7,15 @@ const warning = {
   item: "mock",
 } as const
 
+export function mockMoodleUrl(value: string, siteUrl: string): string {
+  const fixtureUrl = URL.parse(value);
+  if (fixtureUrl?.hostname !== "moodle.synthetic.invalid") return value;
+  const mockUrl = new URL(siteUrl);
+  fixtureUrl.protocol = mockUrl.protocol;
+  fixtureUrl.host = mockUrl.host;
+  return fixtureUrl.toString();
+}
+
 export const withWarnings = (payload: unknown): unknown => {
   if (Array.isArray(payload)) return { data: payload, warnings: [warning] }
   if (typeof payload === "object" && payload !== null) return { ...payload, warnings: [warning] }

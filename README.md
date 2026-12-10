@@ -2,6 +2,8 @@
 
 Moodleを公式Web Service APIのまま利用し、学生向けフロントエンドを高密度なNext.jsワークスペースへ置き換えるBFFアプリです。トークンは暗号化されたHttpOnly Cookieから外へ出さず、Moodle由来HTMLとファイルはサーバー境界で検証します。
 
+[プロジェクト紹介・セットアップ案内](https://james-yusuke.github.io/next-moodle/)は `site/` の静的ファイルを GitHub Pages で公開します。ログインと Moodle 連携を行うアプリ本体は Next.js サーバーで動かします。
+
 ## 学生ワークスペース
 
 - ダッシュボード、コース、教材、活動完了、課題提出、カレンダー、通知

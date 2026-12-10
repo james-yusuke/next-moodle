@@ -82,7 +82,7 @@
     box-shadow: var(--nm-inset-shadow), var(--nm-inset-ring-shadow), var(--nm-ring-offset-shadow), var(--nm-ring-shadow), var(--nm-shadow);
   }
 @media (hover: hover) {
-    .fieldShell:hover {
+    .fieldShell:hover:not(:focus-within) {
       --nm-shadow: 0 0 0 1px var(--nm-shadow-color, var(--border-strong));
       box-shadow: var(--nm-inset-shadow), var(--nm-inset-ring-shadow), var(--nm-ring-offset-shadow), var(--nm-ring-shadow), var(--nm-shadow);
     }
@@ -149,3 +149,13 @@
 .field {
     gap: calc(0.25rem * 2);
   }
+
+.leading {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  color: var(--text-secondary);
+}
+
+.withLeading .fieldInput { padding-inline-start: 0; }

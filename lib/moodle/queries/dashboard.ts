@@ -73,6 +73,7 @@ export const readDashboard = cache(
     userId: MoodleUserId,
     nowSeconds: number,
     timeZone: string,
+    siteUrl: string,
   ): Promise<MoodleReadResult<DashboardProjection>> => {
     try {
       const client = await createAuthenticatedMoodleClient();
@@ -114,6 +115,7 @@ export const readDashboard = cache(
           enrolled: enrolled.data,
           events: events.data.events,
           nowSeconds,
+          siteUrl,
           timeZone,
           timeline: timeline.data.courses,
           unreadCount: unread.data.count,

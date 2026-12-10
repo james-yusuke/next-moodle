@@ -26,7 +26,7 @@ export default async function CoursesPage() {
       ) : (
         <StateNotice reason={resolveMoodlePageFailure(result.reason)} retryHref="/courses" siteUrl={session.site.siteUrl} />
       )}
-      header={<RouteHeader description="状態、期限、進捗を比較しながら、学習するコースを選べます。" eyebrow="コース索引" title="コース" />}
+      header={<RouteHeader description="コース名で検索したり、受講状況やスターで絞り込んだりできます。" title="コース" />}
       mode="overview"
     />
   );

@@ -34,10 +34,21 @@ describe("projectDashboard", () => {
       MoodleCalendarEventSchema.parse({
         id: 301,
         name: "フィールドノート",
+        description: null,
         eventtype: "due",
         timestart: 1_767_225_600,
         timeduration: 0,
+        course: { id: 101 },
+        url: "https://moodle.example.edu/campus/mod/assign/view.php?id=9101",
+      }),
+      MoodleCalendarEventSchema.parse({
+        id: 302,
+        name: "外部リンクの予定",
+        eventtype: "due",
+        timestart: 1_767_225_601,
+        timeduration: 0,
         courseid: 101,
+        url: "https://other.example.edu/campus/mod/assign/view.php?id=9101",
       }),
       MoodleCalendarEventSchema.parse({
         id: 999,
@@ -53,6 +64,7 @@ describe("projectDashboard", () => {
       enrolled,
       events,
       nowSeconds: 1_767_139_200,
+      siteUrl: "https://moodle.example.edu/campus/",
       timeline,
       timeZone: "Asia/Tokyo",
       unreadCount: 2,
@@ -60,7 +72,11 @@ describe("projectDashboard", () => {
 
     expect(result.recentCourses.map((course) => course.id)).toEqual([101]);
     expect(result.nextUp?.name).toBe("フィールドノート");
-    expect(result.horizon.flatMap((day) => day.events).map((event) => event.id)).toEqual([301]);
+    expect(result.nextUp?.activityHref).toBe("/assignments/9101");
+    expect(result.horizon.flatMap((day) => day.events).map(({ id, activityHref }) => ({ id, activityHref }))).toEqual([
+      { id: 301, activityHref: "/assignments/9101" },
+      { id: 302, activityHref: null },
+    ]);
   });
 });
 

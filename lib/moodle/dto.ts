@@ -136,14 +136,16 @@ export type MoodleAssignment = Readonly<
 const MoodleCalendarEventWireSchema = z.object({
   id: MoodleCalendarEventIdSchema,
   name: MoodleTextSchema,
-  description: MoodleHtmlSchema.optional(),
+  description: MoodleHtmlSchema.nullish().transform((value) => value ?? undefined),
   eventtype: z.string().min(1).max(128).optional(),
   normalisedeventtype: z.string().min(1).max(128).optional(),
   timestart: MoodleTimestampSchema,
   timeduration: MoodleTimestampSchema,
   courseid: z.union([z.literal(0), MoodleCourseIdSchema]).optional(),
+  course: z.object({ id: MoodleCourseIdSchema }).nullish().catch(undefined),
   cmid: MoodleCourseModuleIdSchema.optional(),
   modname: z.string().max(128).optional(),
+  url: z.string().max(2_048).nullish().catch(undefined),
 });
 export const MoodleCalendarEventSchema = MoodleCalendarEventWireSchema.transform(
   ({ eventtype, normalisedeventtype, ...event }) => ({
